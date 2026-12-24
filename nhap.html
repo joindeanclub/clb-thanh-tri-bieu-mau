@@ -474,9 +474,11 @@ h2{font-weight:800;letter-spacing:-.2px}
   var KIND_TITLE = { hoiVien: 'Thành viên mới dự kiến kết nạp', suKien: 'Thông tin sự kiện', dienGia: 'Diễn giả bài chia sẻ', showcase: 'Người làm bài Showcase', taiChinh: 'Báo cáo tài chính CLB' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function monthOpts() {
+  // Sheet luu thang cua BUOI HOP; bao cao tai chinh cua thang N duoc trinh o buoi hop thang N+1
+  function addMonth(v, n) { var p = String(v || '').split('-'); if (p.length !== 2) return ''; var x = new Date(Number(p[0]), Number(p[1]) - 1 + n, 1); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2); }
+  function monthOpts(from) {
     var out = [], d = new Date();
-    for (var i = 0; i < 10; i++) {
+    for (var i = from || 0; i < (from || 0) + 10; i++) {
       var x = new Date(d.getFullYear(), d.getMonth() + i, 1);
       out.push([x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2), 'Tháng ' + (x.getMonth() + 1) + '/' + x.getFullYear()]);
     }
@@ -523,7 +525,7 @@ h2{font-weight:800;letter-spacing:-.2px}
     ],
     taiChinh: [
       { t: 'Kỳ báo cáo', f: [
-        { id: 'thang', l: 'Báo cáo tại buổi họp tháng', type: 'month', req: 1, def: 0, hint: 'Slide sẽ ghi báo cáo thu chi của tháng liền trước tháng họp.' },
+        { id: 'ky', l: 'Báo cáo thu chi của tháng', type: 'month', req: 1, from: -6, def: 5, hint: 'Chọn đúng tháng của sổ thu chi. Báo cáo này được trình chiếu ở buổi họp tháng kế tiếp.' },
         { id: 'dauKy', l: 'Số dư đầu kỳ (đồng)', req: 1, num: 1, ph: 'Ví dụ: 59.089.728' } ] },
       { t: 'Các khoản thu', list: 'thu' },
       { t: 'Các khoản chi', list: 'chi' },
@@ -547,7 +549,7 @@ h2{font-weight:800;letter-spacing:-.2px}
   function fieldHtml(f) {
     var inner;
     if (f.type === 'month') {
-      inner = '<select id="' + f.id + '">' + monthOpts().map(function (m, i) {
+      inner = '<select id="' + f.id + '">' + monthOpts(f.from).map(function (m, i) {
         return '<option value="' + m[0] + '"' + (i === f.def ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select>';
     } else if (f.area) inner = '<textarea id="' + f.id + '" placeholder="' + esc(f.ph || '') + '"></textarea>';
     else inner = '<input id="' + f.id + '" type="' + (f.type || 'text') + '"' + (f.num ? ' inputmode="numeric"' : '') + ' placeholder="' + esc(f.ph || '') + '">';
@@ -581,14 +583,14 @@ h2{font-weight:800;letter-spacing:-.2px}
   // Xem truoc = chinh slide that (trang slide/preview.html): luc binh thuong hien slide hien tai, khi nhap/sua thi doi theo
   function pvPayload() {
     var f = {}; allFields().forEach(function (x) { f[x.id] = $(x.id) ? $(x.id).value : ''; });
-    var any = Object.keys(f).some(function (k) { return k !== 'thang' && String(f[k]).trim() !== ''; }) || !!photo;
+    var any = Object.keys(f).some(function (k) { return k !== 'thang' && k !== 'ky' && String(f[k]).trim() !== ''; }) || !!photo;
     var fin = null;
     if (kind === 'taiChinh') {
       var clean = function (a) { return a.filter(function (r) { return String(r.ten || '').trim(); }).map(function (r) { return { ten: r.ten, so: money(r.so) }; }); };
       fin = { dauKy: money(f.dauKy), thu: clean(rows.thu), chi: clean(rows.chi) };
       any = any || fin.thu.length > 0 || fin.chi.length > 0;
     }
-    return { type: 'clb-preview', kind: kind, form: (any || editing) ? f : null, photo: photo || editPhoto || '', thang: f.thang || '', editingId: editing ? editing.id : '', fin: fin };
+    return { type: 'clb-preview', kind: kind, form: (any || editing) ? f : null, photo: photo || editPhoto || '', thang: (kind === 'taiChinh' ? addMonth(f.ky, 1) : f.thang) || '', editingId: editing ? editing.id : '', fin: fin };
   }
   function preview() {
     if (!$('pvf')) {
@@ -676,6 +678,7 @@ h2{font-weight:800;letter-spacing:-.2px}
   }
   function applyEdit() {
     var x = editing.row;
+    if (kind === 'taiChinh') x = Object.assign({}, x, { ky: addMonth(x.thang, -1) });
     allFields().forEach(function (f) {
       var el = $(f.id); if (!el || x[f.id] == null) return;
       var v = String(x[f.id]);
@@ -748,6 +751,7 @@ h2{font-weight:800;letter-spacing:-.2px}
     });
     if (bad) { $('f_' + bad.id).scrollIntoView({ behavior: 'smooth', block: 'center' }); $(bad.id).focus(); return; }
     d.nguoiNhap = 'Biểu mẫu web'; if (kind === 'taiChinh') {
+      d.thang = addMonth(d.ky, 1); delete d.ky;
       d.dauKy = money(d.dauKy);
       d.thu = rows.thu.map(function (r) { return { ten: r.ten, so: money(r.so) }; }).filter(function (r) { return r.ten.trim(); });
       d.chi = rows.chi.map(function (r) { return { ten: r.ten, so: money(r.so) }; }).filter(function (r) { return r.ten.trim(); });
@@ -798,7 +802,7 @@ h2{font-weight:800;letter-spacing:-.2px}
             } catch (e) {}
             sub = 'Thu ' + st.toLocaleString('vi-VN') + ' đ · Chi ' + sc.toLocaleString('vi-VN') + ' đ';
           }
-          h += '<div class="it"><div><b>' + esc(title) + '</b><span>' + esc(TABNAME[tab]) + (x.thang ? ' · ' + esc(monthLabel(x.thang)) : '') +
+          h += '<div class="it"><div><b>' + esc(title) + '</b><span>' + esc(TABNAME[tab]) + (x.thang ? ' · ' + esc(tab === 'TaiChinh' ? 'Báo cáo ' + monthLabel(addMonth(x.thang, -1)).toLowerCase() : monthLabel(x.thang)) : '') +
             (sub ? ' · ' + esc(sub) : '') + '</span><span class="ts">🕒 Nhập lúc ' + esc(fmtTs(x.thoiGian)) + '</span></div><div class="bt">' + (KIND_OF[tab] ? '<button class="ed" data-ed="' + esc(x.id) + '">Sửa</button>' : '') + '<button data-tab="' + tab + '" data-id="' + esc(x.id) + '">Xóa</button></div></div>';
         });
       });

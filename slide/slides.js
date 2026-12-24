@@ -285,13 +285,25 @@
     }));
 
     // Tai chinh (thang truoc thang hop)
-    const tc = mo.taiChinh || {};
+    // Thang nay chua nhap thi giu bao cao gan nhat (tieu de ghi dung ky cua bao cao do)
+    const hasTc = (t) => !!(t && (Number(t.dauKy) || (t.thu || []).length || (t.chi || []).length));
+    let tc = mo.taiChinh || {}, tk2 = key;
+    if (!hasTc(tc)) {
+      const k = Object.keys(st.months || {}).filter((x) => x < key && hasTc(st.months[x].taiChinh)).sort().pop();
+      if (k) { tc = st.months[k].taiChinh; tk2 = k; }
+    }
+    const fp = parseKey(tk2);
     note('Số liệu thu chi nhập ở biểu mẫu Ban Tài chính (có nút Sửa ở các mục đã nhập).', 'taichinh');
     const pad2 = (n) => String(n).padStart(2, '0');
-    const pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y, pLast = new Date(py, pm, 0).getDate();
+    const pm = fp.m === 1 ? 12 : fp.m - 1, py = fp.m === 1 ? fp.y - 1 : fp.y, pLast = new Date(py, pm, 0).getDate();
     const sum = (a) => (a || []).reduce((t, x) => t + (Number(x.so) || 0), 0);
     const thu = sum(tc.thu), chi = sum(tc.chi), dau = Number(tc.dauKy) || 0, cuoi = dau + thu - chi;
-    const rows = (a, c) => (a || []).map((x) => `<tr><td>${esc(x.ten)}${x.ghiChu ? `<small>${esc(x.ghiChu)}</small>` : ''}</td><td class="${c}">${c === 'g' ? '+' : '-'}${money(x.so)}</td></tr>`).join('');
+    // Cang nhieu khoan thi chu va khoang cach cang nho de bang luon nam gon trong slide
+    const nRows = Math.max((tc.thu || []).length, (tc.chi || []).length, 1);
+    const rowH = Math.min(55, Math.floor((tc.ghiChu ? 390 : 440) / nRows));
+    const fz = Math.max(14, Math.min(26, Math.round(rowH * 0.58))), pd = Math.max(0, Math.floor((rowH - fz * 1.35) / 2));
+    const st2 = ` style="font-size:${fz}px;line-height:1.3;padding:${pd}px 0"`;
+    const rows = (a, c) => (a || []).map((x) => `<tr><td${st2}>${esc(x.ten)}${x.ghiChu ? `<small>${esc(x.ghiChu)}</small>` : ''}</td><td class="${c}"${st2}>${c === 'g' ? '+' : '-'}${money(x.so)}</td></tr>`).join('');
     add('taichinh', null, F({
       title: 'BÁO CÁO TÀI CHÍNH - THÁNG ' + pad2(pm) + '/' + py,
       sub: 'Kỳ báo cáo: 01/' + pad2(pm) + '/' + py + ' - ' + pLast + '/' + pad2(pm) + '/' + py,
