@@ -260,6 +260,22 @@
     fileSlides('showcase', sc.files);
     linkSlide('showcase-link', sc.link, 'Giới thiệu doanh nghiệp' + (sc.dn ? ' - ' + sc.dn : ''));
 
+    // Nguoi lam showcase thu hai (buoi hop co 2 bai 8 phut) - chi hien khi co ten
+    const s2 = mo.showcase2 || {};
+    [['ten', 'Họ tên'], ['dn', 'Doanh nghiệp'], ['anh', 'Ảnh đại diện', 'img'], ['gioiThieu', 'Giới thiệu tổng quan', 'area'],
+      ['sanPham', 'Sản phẩm dịch vụ', 'area'], ['khachHang', 'Khách hàng mục tiêu', 'area'], ['link', 'Link bài giới thiệu']]
+      .forEach(([p, l, t]) => ctl({ scope: 'month', path: 'showcase2.' + p, label: 'Người thứ 2 · ' + l, type: t || 'text' }));
+    if (s2.ten) {
+      const it2 = [s2.gioiThieu, s2.sanPham, s2.khachHang];
+      add('showcase-2', null, F({
+        title: 'SHOWCASE DOANH NGHIỆP', sub: 'Tiêu điểm giới thiệu năng lực vượt trội của hội viên', label: 'Doanh nghiệp tháng ' + m,
+        body: `<div class="showcase"><div class="who">${avatar(s2.anh, 'xl', 'Ảnh đại diện')}
+          <b>${esc(s2.ten)}</b><i>${esc(s2.dn)}</i></div>
+          <div class="stack">${scItems.map((t, i) => card('item', `<em>${i + 1}</em><div><h3>${esc(t[0])}</h3><p>${nl(it2[i] || 'Nội dung sẽ được cập nhật trước buổi họp.')}</p></div>`)).join('')}</div></div>`,
+      }));
+      linkSlide('showcase2-link', s2.link, 'Giới thiệu doanh nghiệp' + (s2.dn ? ' - ' + s2.dn : ''));
+    }
+
     // Trao co hoi
     const ch = mo.coHoi || {};
     ctl({ scope: 'month', path: 'coHoi.referral', label: 'Trao Referral (mô tả)', type: 'area' });

@@ -211,7 +211,7 @@ body.editing #edit{display:flex}
 
   // ---------------- Bang sua trang ----------------
   const NAMES = { bia: 'Bìa', bdh: 'Ban điều hành', lichsu: 'Lịch sử', triann: 'Tri ân tiền nhiệm', giatri: 'Giá trị cốt lõi', loiich: 'Lợi ích hội viên', chude: 'Chủ đề', diengia: 'Diễn giả',
-    'ketnap-0': 'Chào mừng hội viên mới', '30s': '30 giây kết nối', khachmoi: 'Khách mời', showcase: 'Showcase', cohoi: 'Trao cơ hội', thuky: 'Báo cáo thư ký', taichinh: 'Tài chính', sukien: 'Sự kiện', boctham: 'Bốc thăm', camon: 'Cảm ơn' };
+    'ketnap-0': 'Chào mừng hội viên mới', '30s': '30 giây kết nối', khachmoi: 'Khách mời', showcase: 'Showcase', 'showcase-2': 'Showcase người thứ 2', cohoi: 'Trao cơ hội', thuky: 'Báo cáo thư ký', taichinh: 'Tài chính', sukien: 'Sự kiện', boctham: 'Bốc thăm', camon: 'Cảm ơn' };
   const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   function setp(o, p, v) { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { if (a[k] == null || typeof a[k] !== 'object') a[k] = {}; a = a[k]; }); a[ks[ks.length - 1]] = v; }
   const keyOf = (c) => c.scope === 'settings' ? 'settings' : c.scope === 'fixed' ? 'fixed' : c.scope === 'text' ? 'texts' : 'm:' + key;
