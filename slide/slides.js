@@ -273,6 +273,7 @@
           <b>${esc(s2.ten)}</b><i>${esc(s2.dn)}</i></div>
           <div class="stack">${scItems.map((t, i) => card('item', `<em>${i + 1}</em><div><h3>${esc(t[0])}</h3><p>${nl(it2[i] || 'Nội dung sẽ được cập nhật trước buổi họp.')}</p></div>`)).join('')}</div></div>`,
       }));
+      fileSlides('showcase2', s2.files);
       linkSlide('showcase2-link', s2.link, 'Giới thiệu doanh nghiệp' + (s2.dn ? ' - ' + s2.dn : ''));
     }
 
